@@ -207,19 +207,24 @@ fun HomeScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(top = 8.dp, bottom = 2.dp),
-                            verticalAlignment = Alignment.Bottom,
-                            horizontalArrangement = Arrangement.SpaceBetween
+                                .padding(top = 10.dp, bottom = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Text(
                                 text = chapterTitle,
                                 style = MaterialTheme.typography.headlineMedium,
-                                color = palette.inkDeep
+                                color = palette.inkDeep,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f)
                             )
                             Text(
-                                text = "$solvedInChapter / ${chapterLevels.size}",
+                                text = "$solvedInChapter/${chapterLevels.size}",
                                 style = MaterialTheme.typography.titleMedium,
-                                color = palette.inkPrimary
+                                color = palette.inkPrimary,
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }
