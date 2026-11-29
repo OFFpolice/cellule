@@ -1,8 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item
-        android:width="66dp"
-        android:height="66dp"
-        android:drawable="@drawable/ic_launcher_art_1795983487167"
-        android:gravity="center" />
-</layer-list>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Soft ballpoint ink glow behind the star -->
+    <path
+        android:pathData="M54,31 L59.9,45.9 L75.9,46.9 L63.5,57.1 L67.5,72.6 L54,64 L40.5,72.6 L44.5,57.1 L32.1,46.9 L48.1,45.9 Z"
+        android:strokeWidth="6.5"
+        android:strokeAlpha="0.18"
+        android:strokeColor="#1746A2"
+        android:strokeLineJoin="round" />
+
+    <!-- Single bold blue ballpoint five-pointed star -->
+    <path
+        android:fillColor="#1746A2"
+        android:fillAlpha="0.22"
+        android:strokeWidth="4.2"
+        android:strokeColor="#1746A2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M54,31 L59.9,45.9 L75.9,46.9 L63.5,57.1 L67.5,72.6 L54,64 L40.5,72.6 L44.5,57.1 L32.1,46.9 L48.1,45.9 Z" />
+
+    <!-- Fine nib pressure pass for hand-drawn pen feel -->
+    <path
+        android:strokeWidth="1.6"
+        android:strokeColor="#0E2D6E"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M54,31 L59.9,45.9 L75.9,46.9 L63.5,57.1 L67.5,72.6 L54,64 L40.5,72.6 L44.5,57.1 L32.1,46.9 L48.1,45.9 Z" />
+</vector>
