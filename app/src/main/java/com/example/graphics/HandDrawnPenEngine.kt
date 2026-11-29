@@ -5,7 +5,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -381,110 +380,6 @@ object HandDrawnPenEngine {
                 drawCircle(color.copy(alpha = 0.45f), dotR, Offset(cx, topLeft.y + pad * 1.7f))
                 drawCircle(color.copy(alpha = 0.45f), dotR, Offset(cx, topLeft.y + cellSize - pad * 1.7f))
             }
-        }
-    }
-
-    fun DrawScope.drawPlayerInkStroke(
-        centers: List<Offset>,
-        inkColor: Color,
-        deepColor: Color,
-        strokeWidth: Float,
-        cornerRadius: Float,
-        liveDragOffset: Offset? = null,
-        isComplete: Boolean = false
-    ) {
-        if (centers.isEmpty()) return
-
-        if (centers.size >= 2) {
-            val inkPath = Path().apply {
-                moveTo(centers.first().x, centers.first().y)
-                for (i in 1 until centers.size) {
-                    lineTo(centers[i].x, centers[i].y)
-                }
-            }
-
-            val cornerEffect = PathEffect.cornerPathEffect(cornerRadius)
-
-            // Soft ballpoint ink bleed aura
-            drawPath(
-                path = inkPath,
-                color = inkColor.copy(alpha = if (isComplete) 0.24f else 0.16f),
-                style = Stroke(
-                    width = strokeWidth * 2.05f,
-                    cap = StrokeCap.Round,
-                    join = StrokeJoin.Round,
-                    pathEffect = cornerEffect
-                )
-            )
-            // Main royal blue ink stroke
-            drawPath(
-                path = inkPath,
-                color = inkColor,
-                style = Stroke(
-                    width = strokeWidth,
-                    cap = StrokeCap.Round,
-                    join = StrokeJoin.Round,
-                    pathEffect = cornerEffect
-                )
-            )
-            // Inner darker nib pressure line
-            drawPath(
-                path = inkPath,
-                color = deepColor.copy(alpha = 0.50f),
-                style = Stroke(
-                    width = strokeWidth * 0.40f,
-                    cap = StrokeCap.Round,
-                    join = StrokeJoin.Round,
-                    pathEffect = cornerEffect
-                )
-            )
-        }
-
-        // Live finger nib stretch from last cell center toward finger
-        val last = centers.last()
-        if (liveDragOffset != null && !isComplete) {
-            val dx = liveDragOffset.x - last.x
-            val dy = liveDragOffset.y - last.y
-            val dist = hypot(dx, dy)
-            val maxStretch = cornerRadius * 1.55f
-            val clamped = if (dist > maxStretch && dist > 1f) {
-                Offset(
-                    last.x + (dx / dist) * maxStretch,
-                    last.y + (dy / dist) * maxStretch
-                )
-            } else {
-                liveDragOffset
-            }
-            drawLine(
-                color = inkColor.copy(alpha = 0.55f),
-                start = last,
-                end = clamped,
-                strokeWidth = strokeWidth * 0.8f,
-                cap = StrokeCap.Round
-            )
-            // Ballpoint nib tip glow
-            drawCircle(
-                color = inkColor.copy(alpha = 0.25f),
-                radius = strokeWidth * 1.9f,
-                center = clamped
-            )
-            drawCircle(
-                color = deepColor,
-                radius = strokeWidth * 0.68f,
-                center = clamped
-            )
-        } else if (!isComplete) {
-            // Pen resting dot at current end of stroke
-            drawCircle(
-                color = inkColor.copy(alpha = 0.22f),
-                radius = strokeWidth * 1.65f,
-                center = last
-            )
-            drawCircle(
-                color = deepColor,
-                radius = strokeWidth * 0.65f,
-                center = last
-            )
         }
     }
 }

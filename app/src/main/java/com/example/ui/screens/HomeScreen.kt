@@ -22,11 +22,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.HelpOutline
-import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -36,11 +31,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.LevelCatalog
 import com.example.model.PuzzleLevel
+import com.example.ui.components.HandDrawnIcons
 import com.example.ui.components.InkActionButton
 import com.example.ui.components.InkCard
 import com.example.ui.components.InkTitleSquiggle
@@ -75,10 +70,7 @@ fun HomeScreen(
                 .fillMaxSize()
                 .widthIn(max = 860.dp)
         ) {
-            val columns = when {
-                maxWidth >= 700.dp -> 3
-                else -> 2
-            }
+            val columns = if (maxWidth >= 700.dp) 3 else 2
 
             LazyVerticalGrid(
                 columns = GridCells.Fixed(columns),
@@ -94,8 +86,11 @@ fun HomeScreen(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                // Notebook Cover / Title Header
-                item(span = { GridItemSpan(columns) }) {
+                item(
+                    key = "header",
+                    contentType = "header",
+                    span = { GridItemSpan(columns) }
+                ) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -107,25 +102,15 @@ fun HomeScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Column {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Edit,
-                                        contentDescription = null,
-                                        tint = palette.inkPrimary,
-                                        modifier = Modifier.size(28.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text(
-                                        text = "Клеточки",
-                                        style = MaterialTheme.typography.displayLarge,
-                                        color = palette.inkDeep
-                                    )
-                                }
+                                Text(
+                                    text = "Клеточки",
+                                    style = MaterialTheme.typography.displayLarge,
+                                    color = palette.inkDeep
+                                )
                                 InkTitleSquiggle(
                                     modifier = Modifier
-                                        .width(168.dp)
+                                        .width(136.dp)
                                         .height(10.dp)
-                                        .padding(start = 36.dp)
                                 )
                             }
 
@@ -136,7 +121,7 @@ fun HomeScreen(
                                     modifier = Modifier.testTag("rules_button")
                                 ) {
                                     Icon(
-                                        imageVector = Icons.AutoMirrored.Rounded.HelpOutline,
+                                        imageVector = HandDrawnIcons.Help,
                                         contentDescription = "Правила игры",
                                         tint = palette.inkPrimary,
                                         modifier = Modifier.size(22.dp)
@@ -148,7 +133,7 @@ fun HomeScreen(
                                     modifier = Modifier.testTag("settings_button")
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Rounded.Tune,
+                                        imageVector = HandDrawnIcons.Tune,
                                         contentDescription = "Настройки тетради",
                                         tint = palette.inkPrimary,
                                         modifier = Modifier.size(22.dp)
@@ -159,7 +144,6 @@ fun HomeScreen(
 
                         Spacer(modifier = Modifier.height(12.dp))
 
-                        // Summary & Continue Notebook Card
                         InkCard(
                             seed = 303,
                             highlightBorder = true,
@@ -194,7 +178,7 @@ fun HomeScreen(
                                     modifier = Modifier.testTag("continue_button")
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Rounded.PlayArrow,
+                                        imageVector = HandDrawnIcons.Play,
                                         contentDescription = null,
                                         tint = Color.White,
                                         modifier = Modifier.size(20.dp)
@@ -211,12 +195,15 @@ fun HomeScreen(
                     }
                 }
 
-                // Chapter sections + Level Grid Cards
                 levelsByChapter.forEach { (chapter, chapterLevels) ->
                     val chapterTitle = chapterLevels.first().chapterTitle
                     val solvedInChapter = chapterLevels.count { it.id in solvedIds }
 
-                    item(span = { GridItemSpan(columns) }) {
+                    item(
+                        key = "chapter_$chapter",
+                        contentType = "chapter",
+                        span = { GridItemSpan(columns) }
+                    ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -239,13 +226,17 @@ fun HomeScreen(
 
                     items(
                         items = chapterLevels,
-                        key = { it.id }
+                        key = { it.id },
+                        contentType = { "level_card" }
                     ) { level ->
+                        val clickHandler = remember(level.id, onSelectLevel) {
+                            { onSelectLevel(level.id) }
+                        }
                         LevelPageCard(
                             level = level,
                             isSolved = level.id in solvedIds,
                             isNextRecommended = level.id == resumeLevel.id,
-                            onClick = { onSelectLevel(level.id) }
+                            onClick = clickHandler
                         )
                     }
                 }

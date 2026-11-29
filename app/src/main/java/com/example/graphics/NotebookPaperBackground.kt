@@ -1,19 +1,23 @@
 package com.example.graphics
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.ImageBitmapConfig
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
@@ -21,6 +25,7 @@ import com.example.ui.theme.LocalNotebookPalette
 import com.example.ui.theme.NotebookPalette
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.random.Random
 
@@ -38,15 +43,30 @@ fun NotebookPaperSurface(
         modifier = modifier
             .fillMaxSize()
             .background(palette.paperBg)
+            .drawWithCache {
+                val w = size.width.roundToInt().coerceAtLeast(1)
+                val h = size.height.roundToInt().coerceAtLeast(1)
+                val cachedBitmap = ImageBitmap(w, h, ImageBitmapConfig.Argb8888)
+                val canvas = Canvas(cachedBitmap)
+                val offscreenScope = CanvasDrawScope()
+                offscreenScope.draw(
+                    density = this,
+                    layoutDirection = layoutDirection,
+                    canvas = canvas,
+                    size = size
+                ) {
+                    drawNotebookSheet(
+                        palette = palette,
+                        showMarginLine = showMarginLine,
+                        showBinderHoles = showBinderHoles,
+                        showCornerDoodles = showCornerDoodles
+                    )
+                }
+                onDrawBehind {
+                    drawImage(cachedBitmap)
+                }
+            }
     ) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            drawNotebookSheet(
-                palette = palette,
-                showMarginLine = showMarginLine,
-                showBinderHoles = showBinderHoles,
-                showCornerDoodles = showCornerDoodles
-            )
-        }
         content()
     }
 }
@@ -74,28 +94,24 @@ private fun DrawScope.drawNotebookSheet(
     } else {
         Color(0xFF8C7D65).copy(alpha = 0.045f)
     }
-    repeat(140) {
+    repeat(120) {
         val rx = grainRng.nextFloat() * size.width
         val ry = grainRng.nextFloat() * size.height
         val rr = (0.6f + grainRng.nextFloat() * 1.1f).dp.toPx()
         drawCircle(color = speckleColor, radius = rr, center = Offset(rx, ry))
     }
 
-    // 5mm squared grid ("в клеточку")
+    // Batch 5mm squared grid into two Paths (minor & major)
     val cellPx = 24.dp.toPx()
-    val minorStroke = 0.85.dp.toPx()
-    val majorStroke = 1.25.dp.toPx()
+    val minorPath = Path()
+    val majorPath = Path()
 
     var colIdx = 0
     var x = 0f
     while (x <= size.width) {
-        val isMajor = colIdx % 5 == 0
-        drawLine(
-            color = if (isMajor) palette.gridMajor else palette.gridMinor,
-            start = Offset(x, 0f),
-            end = Offset(x, size.height),
-            strokeWidth = if (isMajor) majorStroke else minorStroke
-        )
+        val target = if (colIdx % 5 == 0) majorPath else minorPath
+        target.moveTo(x, 0f)
+        target.lineTo(x, size.height)
         x += cellPx
         colIdx++
     }
@@ -103,16 +119,15 @@ private fun DrawScope.drawNotebookSheet(
     var rowIdx = 0
     var y = 0f
     while (y <= size.height) {
-        val isMajor = rowIdx % 5 == 0
-        drawLine(
-            color = if (isMajor) palette.gridMajor else palette.gridMinor,
-            start = Offset(0f, y),
-            end = Offset(size.width, y),
-            strokeWidth = if (isMajor) majorStroke else minorStroke
-        )
+        val target = if (rowIdx % 5 == 0) majorPath else minorPath
+        target.moveTo(0f, y)
+        target.lineTo(size.width, y)
         y += cellPx
         rowIdx++
     }
+
+    drawPath(minorPath, color = palette.gridMinor, style = Stroke(width = 0.85.dp.toPx()))
+    drawPath(majorPath, color = palette.gridMajor, style = Stroke(width = 1.25.dp.toPx()))
 
     // Classic Russian school notebook red vertical margin line
     if (showMarginLine) {
@@ -179,32 +194,15 @@ private fun DrawScope.drawMarginCubeDoodle(
 ) {
     val half = boxSize * 0.5f
     val shift = boxSize * 0.34f
-    val stroke = Stroke(width = 1.4.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
-
-    // Front square
-    drawRect(
-        color = color,
-        topLeft = Offset(center.x - half, center.y - half),
-        size = Size(boxSize, boxSize),
-        style = stroke
-    )
-    // Back square
-    drawRect(
-        color = color,
-        topLeft = Offset(center.x - half + shift, center.y - half - shift),
-        size = Size(boxSize, boxSize),
-        style = stroke
-    )
-    // Connectors
-    val corners = listOf(
-        Offset(center.x - half, center.y - half),
-        Offset(center.x + half, center.y - half),
-        Offset(center.x + half, center.y + half),
-        Offset(center.x - half, center.y + half)
-    )
-    for (c in corners) {
-        drawLine(color = color, start = c, end = Offset(c.x + shift, c.y - shift), strokeWidth = 1.3.dp.toPx(), cap = StrokeCap.Round)
+    val path = Path().apply {
+        addRect(androidx.compose.ui.geometry.Rect(center.x - half, center.y - half, center.x + half, center.y + half))
+        addRect(androidx.compose.ui.geometry.Rect(center.x - half + shift, center.y - half - shift, center.x + half + shift, center.y + half - shift))
+        moveTo(center.x - half, center.y - half); lineTo(center.x - half + shift, center.y - half - shift)
+        moveTo(center.x + half, center.y - half); lineTo(center.x + half + shift, center.y - half - shift)
+        moveTo(center.x + half, center.y + half); lineTo(center.x + half + shift, center.y + half - shift)
+        moveTo(center.x - half, center.y + half); lineTo(center.x - half + shift, center.y + half - shift)
     }
+    drawPath(path, color = color, style = Stroke(width = 1.4.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
 }
 
 private fun DrawScope.drawMarginPaperPlaneDoodle(
@@ -225,7 +223,6 @@ private fun DrawScope.drawMarginPaperPlaneDoodle(
         color = color,
         style = Stroke(width = 1.4.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
     )
-    // Tiny dashed trail
     for (i in 1..4) {
         val t = i.toFloat()
         val x = origin.x - t * scale * 0.36f

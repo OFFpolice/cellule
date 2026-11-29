@@ -23,13 +23,6 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material.icons.automirrored.rounded.HelpOutline
-import androidx.compose.material.icons.automirrored.rounded.Undo
-import androidx.compose.material.icons.rounded.Lightbulb
-import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -46,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import com.example.data.LevelCatalog
 import com.example.graphics.PuzzleBoardCanvas
 import com.example.model.CellCoord
+import com.example.ui.components.HandDrawnIcons
 import com.example.ui.components.InkActionButton
 import com.example.ui.components.InkCard
 import com.example.ui.components.TeacherGradeStamp
@@ -97,7 +91,7 @@ fun GameScreen(
                     modifier = Modifier.testTag("back_to_home_button")
                 ) {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                        imageVector = HandDrawnIcons.Back,
                         contentDescription = "К списку уровней",
                         tint = palette.inkPrimary,
                         modifier = Modifier.size(20.dp)
@@ -130,7 +124,7 @@ fun GameScreen(
                     modifier = Modifier.testTag("game_rules_button")
                 ) {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.HelpOutline,
+                        imageVector = HandDrawnIcons.Help,
                         contentDescription = "Правила",
                         tint = palette.inkPrimary,
                         modifier = Modifier.size(20.dp)
@@ -200,7 +194,7 @@ fun GameScreen(
                         .testTag("undo_button")
                 ) {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.Undo,
+                        imageVector = HandDrawnIcons.Undo,
                         contentDescription = null,
                         tint = palette.inkPrimary,
                         modifier = Modifier.size(20.dp)
@@ -223,7 +217,7 @@ fun GameScreen(
                         .testTag("reset_button")
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.Refresh,
+                        imageVector = HandDrawnIcons.Refresh,
                         contentDescription = null,
                         tint = palette.inkPrimary,
                         modifier = Modifier.size(20.dp)
@@ -246,7 +240,7 @@ fun GameScreen(
                         .testTag("hint_button")
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.Lightbulb,
+                        imageVector = HandDrawnIcons.Lightbulb,
                         contentDescription = null,
                         tint = palette.inkPrimary,
                         modifier = Modifier.size(20.dp)
@@ -322,7 +316,7 @@ fun GameScreen(
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Icon(
-                                    imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                                    imageVector = HandDrawnIcons.Forward,
                                     contentDescription = null,
                                     tint = Color.White,
                                     modifier = Modifier.size(20.dp)
