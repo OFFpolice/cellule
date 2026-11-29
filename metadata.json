@@ -1,0 +1,6 @@
+{
+  "name": "Клеточки",
+  "description": "Головоломка на тетрадном листе в клетку, нарисованная синей шариковой ручкой на движке Jetpack Compose.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
