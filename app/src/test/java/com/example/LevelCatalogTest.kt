@@ -10,10 +10,16 @@ import org.junit.Test
 class LevelCatalogTest {
 
     @Test
-    fun allLevelsHaveValidUniqueIdsAndSolvablePaths() {
+    fun all100LevelsAcross10ChaptersHaveValidUniqueIdsAndSolvablePaths() {
         val levels = LevelCatalog.levels
-        assertEquals(18, levels.size)
-        assertEquals((1..18).toList(), levels.map { it.id })
+        assertEquals(100, levels.size)
+        assertEquals((1..100).toList(), levels.map { it.id })
+
+        val byChapter = levels.groupBy { it.chapter }
+        assertEquals(10, byChapter.size)
+        for (ch in 1..10) {
+            assertEquals("Chapter $ch must have 10 levels", 10, byChapter[ch]?.size)
+        }
 
         for (level in levels) {
             val path = level.solutionPath

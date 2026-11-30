@@ -8,13 +8,12 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -54,6 +53,7 @@ fun HomeScreen(
 ) {
     val palette = LocalNotebookPalette.current
     val levelsByChapter = remember { LevelCatalog.levels.groupBy { it.chapter } }
+
     val resumeLevel = remember(solvedIds, lastPlayedLevelId) {
         LevelCatalog.levels.firstOrNull { it.id !in solvedIds }
             ?: LevelCatalog.getById(lastPlayedLevelId)
@@ -62,7 +62,7 @@ fun HomeScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .windowInsetsPadding(WindowInsets.statusBars),
+            .windowInsetsPadding(WindowInsets.displayCutout),
         contentAlignment = Alignment.TopCenter
     ) {
         BoxWithConstraints(
@@ -74,14 +74,12 @@ fun HomeScreen(
 
             LazyVerticalGrid(
                 columns = GridCells.Fixed(columns),
-                modifier = Modifier
-                    .fillMaxSize()
-                    .windowInsetsPadding(WindowInsets.navigationBars),
+                modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
                     start = 24.dp,
                     end = 18.dp,
-                    top = 12.dp,
-                    bottom = 28.dp
+                    top = 14.dp,
+                    bottom = 24.dp
                 ),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -94,7 +92,7 @@ fun HomeScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(bottom = 6.dp)
+                            .padding(bottom = 4.dp)
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
