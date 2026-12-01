@@ -5,11 +5,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.captionBar
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -29,6 +35,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.example.data.NotebookSettings
 import com.example.graphics.HandDrawnPenEngine.drawBridgeCell
 import com.example.graphics.HandDrawnPenEngine.drawDirectionalArrow
@@ -44,11 +51,17 @@ import com.example.ui.theme.LocalNotebookPalette
 @Composable
 fun RulesDialog(onDismiss: () -> Unit) {
     val palette = LocalNotebookPalette.current
-    Dialog(onDismissRequest = onDismiss) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
         InkCard(
             seed = 404,
             highlightBorder = true,
             modifier = Modifier
+                .windowInsetsPadding(WindowInsets.displayCutout.union(WindowInsets.captionBar))
+                .padding(horizontal = 24.dp, vertical = 16.dp)
+                .widthIn(max = 460.dp)
                 .fillMaxWidth()
                 .testTag("rules_dialog")
         ) {
@@ -174,17 +187,24 @@ fun SettingsDialog(
     val palette = LocalNotebookPalette.current
     var confirmReset by remember { mutableStateOf(false) }
 
-    Dialog(onDismissRequest = onDismiss) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
         InkCard(
             seed = 505,
             highlightBorder = true,
             modifier = Modifier
+                .windowInsetsPadding(WindowInsets.displayCutout.union(WindowInsets.captionBar))
+                .padding(horizontal = 24.dp, vertical = 16.dp)
+                .widthIn(max = 460.dp)
                 .fillMaxWidth()
                 .testTag("settings_dialog")
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
                     .padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {

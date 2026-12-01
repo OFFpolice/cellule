@@ -36,6 +36,8 @@ import com.example.viewmodel.AppScreen
 import com.example.viewmodel.GameViewModel
 
 class MainActivity : ComponentActivity() {
+    private var isBlueprintDark: Boolean = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(
@@ -48,30 +50,14 @@ class MainActivity : ComponentActivity() {
                 Color.Transparent.toArgb()
             )
         )
-        applyImmersiveFullscreen()
+        applyImmersiveFullscreen(isDark = false)
         setContent {
             val viewModel: GameViewModel = viewModel()
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
             LaunchedEffect(uiState.settings.blueprintDarkMode) {
-                if (uiState.settings.blueprintDarkMode) {
-                    enableEdgeToEdge(
-                        statusBarStyle = SystemBarStyle.dark(Color.Transparent.toArgb()),
-                        navigationBarStyle = SystemBarStyle.dark(Color.Transparent.toArgb())
-                    )
-                } else {
-                    enableEdgeToEdge(
-                        statusBarStyle = SystemBarStyle.light(
-                            Color.Transparent.toArgb(),
-                            Color.Transparent.toArgb()
-                        ),
-                        navigationBarStyle = SystemBarStyle.light(
-                            Color.Transparent.toArgb(),
-                            Color.Transparent.toArgb()
-                        )
-                    )
-                }
-                applyImmersiveFullscreen()
+                isBlueprintDark = uiState.settings.blueprintDarkMode
+                applyImmersiveFullscreen(isDark = isBlueprintDark)
             }
 
             KletochkaTheme(blueprintDarkMode = uiState.settings.blueprintDarkMode) {
@@ -83,21 +69,31 @@ class MainActivity : ComponentActivity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) {
-            applyImmersiveFullscreen()
+            applyImmersiveFullscreen(isDark = isBlueprintDark)
         }
     }
 
-    private fun applyImmersiveFullscreen() {
+    private fun applyImmersiveFullscreen(isDark: Boolean) {
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            window.attributes = window.attributes.apply {
+                layoutInDisplayCutoutMode =
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            }
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             window.attributes = window.attributes.apply {
                 layoutInDisplayCutoutMode =
                     WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
             }
         }
-        WindowInsetsControllerCompat(window, window.decorView).apply {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isNavigationBarContrastEnforced = false
+        }
+        WindowCompat.getInsetsController(window, window.decorView).apply {
             systemBarsBehavior =
                 WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            isAppearanceLightStatusBars = !isDark
+            isAppearanceLightNavigationBars = !isDark
             hide(WindowInsetsCompat.Type.systemBars())
         }
     }
