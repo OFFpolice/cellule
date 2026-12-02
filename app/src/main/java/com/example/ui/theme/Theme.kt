@@ -1,7 +1,6 @@
 package com.example.ui.theme
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -11,7 +10,6 @@ import androidx.compose.ui.graphics.Color
 
 @Immutable
 data class NotebookPalette(
-    val isBlueprintDark: Boolean,
     val paperBg: Color,
     val paperEdge: Color,
     val paperCard: Color,
@@ -31,7 +29,6 @@ data class NotebookPalette(
 )
 
 val LightNotebookPalette = NotebookPalette(
-    isBlueprintDark = false,
     paperBg = PaperCream,
     paperEdge = PaperAgedEdge,
     paperCard = PaperCard,
@@ -48,26 +45,6 @@ val LightNotebookPalette = NotebookPalette(
     pencil = PencilGraphite,
     pencilLight = PencilLight,
     successPen = InkSuccess
-)
-
-val DarkBlueprintPalette = NotebookPalette(
-    isBlueprintDark = true,
-    paperBg = BlueprintPaper,
-    paperEdge = Color(0xFF0C1422),
-    paperCard = BlueprintPaperCard,
-    gridMinor = BlueprintGridMinor,
-    gridMajor = BlueprintGridMajor,
-    marginLine = BlueprintMargin,
-    binderHoleShadow = Color(0xFF0A121E),
-    inkPrimary = BlueprintInk,
-    inkDeep = BlueprintDeepInk,
-    inkSoft = BlueprintSoftInk,
-    inkWash = BlueprintWash,
-    redPen = BlueprintRed,
-    redPenWash = Color(0x33FF7A7A),
-    pencil = BlueprintPencil,
-    pencilLight = Color(0x449FB2C9),
-    successPen = Color(0xFF6BE09D)
 )
 
 val LocalNotebookPalette = staticCompositionLocalOf { LightNotebookPalette }
@@ -90,35 +67,13 @@ private val NotebookLightColorScheme = lightColorScheme(
     outline = GridLineMajor
 )
 
-private val BlueprintDarkColorScheme = darkColorScheme(
-    primary = BlueprintInk,
-    onPrimary = BlueprintPaper,
-    primaryContainer = Color(0xFF1F3859),
-    onPrimaryContainer = BlueprintDeepInk,
-    secondary = BlueprintSoftInk,
-    onSecondary = BlueprintPaper,
-    tertiary = BlueprintRed,
-    onTertiary = BlueprintPaper,
-    background = BlueprintPaper,
-    onBackground = BlueprintDeepInk,
-    surface = BlueprintPaperCard,
-    onSurface = BlueprintDeepInk,
-    surfaceVariant = Color(0xFF1D2F4A),
-    onSurfaceVariant = BlueprintPencil,
-    outline = BlueprintGridMajor
-)
-
 @Composable
 fun KletochkaTheme(
-    blueprintDarkMode: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val palette = if (blueprintDarkMode) DarkBlueprintPalette else LightNotebookPalette
-    val colorScheme = if (blueprintDarkMode) BlueprintDarkColorScheme else NotebookLightColorScheme
-
-    CompositionLocalProvider(LocalNotebookPalette provides palette) {
+    CompositionLocalProvider(LocalNotebookPalette provides LightNotebookPalette) {
         MaterialTheme(
-            colorScheme = colorScheme,
+            colorScheme = NotebookLightColorScheme,
             typography = KletochkaTypography,
             content = content
         )

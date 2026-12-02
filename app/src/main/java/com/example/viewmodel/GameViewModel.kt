@@ -3,12 +3,12 @@ package com.example.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.audio.GameAudioManager
 import com.example.data.LevelCatalog
 import com.example.data.NotebookPreferences
 import com.example.data.NotebookSettings
 import com.example.model.CellCoord
 import com.example.model.CellType
-import com.example.model.InkThickness
 import com.example.model.MoveValidationResult
 import com.example.model.PuzzleLevel
 import com.example.model.PuzzleRules
@@ -54,6 +54,7 @@ data class GameUiState(
 class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     private val prefs = NotebookPreferences(application.applicationContext)
+    private val audio = GameAudioManager(application.applicationContext)
     private val _uiState = MutableStateFlow(GameUiState())
     val uiState: StateFlow<GameUiState> = _uiState.asStateFlow()
 
@@ -63,12 +64,18 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     init {
         viewModelScope.launch {
             prefs.settingsFlow.collect { settings ->
+                audio.updateSettings(settings.ambientEnabled, settings.sfxEnabled)
                 _uiState.update { it.copy(settings = settings) }
             }
         }
     }
 
+    fun setAppForeground(inForeground: Boolean) {
+        audio.setForeground(inForeground)
+    }
+
     fun openLevel(levelId: Int) {
+        audio.playClick()
         val level = LevelCatalog.getById(levelId)
         viewModelScope.launch {
             prefs.setLastPlayedLevel(level.id)
@@ -88,6 +95,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun goHome() {
+        audio.playClick()
         _uiState.update {
             it.copy(
                 screen = AppScreen.Home,
@@ -107,6 +115,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun resetLevel() {
+        audio.playClick()
         val level = _uiState.value.currentLevel
         _uiState.update {
             it.copy(
@@ -121,6 +130,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     fun undoStep() {
         val state = _uiState.value
         if (state.isCompleted || state.path.size <= 1) return
+        audio.playPenBack()
         val newPath = state.path.dropLast(1)
         _uiState.update {
             it.copy(
@@ -134,6 +144,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     fun showHint() {
         val state = _uiState.value
         if (state.isCompleted) return
+        audio.playClick()
         val solution = state.currentLevel.solutionPath
         // Reveal next 4 steps beyond current divergence or current length
         val current = state.path
@@ -198,6 +209,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         if (targetCell !is CellType.Bridge) {
             val idx = currentPath.indexOf(target)
             if (idx in 0 until currentPath.lastIndex) {
+                audio.playPenBack()
                 _uiState.update {
                     it.copy(
                         path = currentPath.subList(0, idx + 1),
@@ -231,6 +243,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     ): Boolean {
         return when (val result = PuzzleRules.validateNextStep(level, basePath, target)) {
             is MoveValidationResult.Backtrack -> {
+                audio.playPenBack()
                 _uiState.update {
                     it.copy(
                         path = basePath.dropLast(1),
@@ -253,6 +266,14 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                     ParticleEvent(System.nanoTime(), target, isVictory = solved)
                 } else {
                     null
+                }
+
+                when {
+                    solved -> audio.playVictory()
+                    missing.isNotEmpty() -> audio.playError()
+                    targetCell is CellType.Waypoint -> audio.playWaypoint(targetCell.order)
+                    targetCell is CellType.Bridge -> audio.playBridge()
+                    else -> audio.playPenStep(newPath.size)
                 }
 
                 _uiState.update {
@@ -279,6 +300,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                 true
             }
             is MoveValidationResult.Invalid -> {
+                audio.playError()
                 val now = System.currentTimeMillis()
                 if (now - lastErrorMessageTime > 650L) {
                     lastErrorMessageTime = now
@@ -302,26 +324,37 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun setShowRules(show: Boolean) {
+        audio.playClick()
         _uiState.update { it.copy(showRulesDialog = show) }
     }
 
     fun setShowSettings(show: Boolean) {
+        audio.playClick()
         _uiState.update { it.copy(showSettingsDialog = show) }
     }
 
+    fun toggleAmbient(enabled: Boolean) {
+        audio.playClick()
+        viewModelScope.launch { prefs.setAmbientEnabled(enabled) }
+    }
+
+    fun toggleSfx(enabled: Boolean) {
+        if (enabled) audio.playClick()
+        viewModelScope.launch { prefs.setSfxEnabled(enabled) }
+    }
+
     fun toggleHaptics(enabled: Boolean) {
+        audio.playClick()
         viewModelScope.launch { prefs.setHapticsEnabled(enabled) }
     }
 
-    fun toggleBlueprintMode(enabled: Boolean) {
-        viewModelScope.launch { prefs.setBlueprintDarkMode(enabled) }
-    }
-
-    fun setInkThickness(thickness: InkThickness) {
-        viewModelScope.launch { prefs.setInkThickness(thickness) }
-    }
-
     fun resetAllProgress() {
+        audio.playClick()
         viewModelScope.launch { prefs.resetProgress() }
+    }
+
+    override fun onCleared() {
+        audio.release()
+        super.onCleared()
     }
 }

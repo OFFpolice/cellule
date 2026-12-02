@@ -56,7 +56,6 @@ import com.example.graphics.HandDrawnPenEngine.drawScribbledWall
 import com.example.model.CellCoord
 import com.example.model.CellType
 import com.example.model.Direction
-import com.example.model.InkThickness
 import com.example.model.PuzzleLevel
 import com.example.ui.theme.LocalNotebookPalette
 import com.example.viewmodel.ErrorFeedback
@@ -87,7 +86,6 @@ fun PuzzleBoardCanvas(
     level: PuzzleLevel,
     path: List<CellCoord>,
     hintStepCount: Int,
-    inkThickness: InkThickness,
     isCompleted: Boolean,
     missingOnFinish: List<CellCoord>,
     errorFeedback: ErrorFeedback?,
@@ -316,7 +314,7 @@ fun PuzzleBoardCanvas(
         val cornerEffect = remember(cellPx) { PathEffect.cornerPathEffect(cellPx * 0.28f) }
         val dashEffect = remember { PathEffect.dashPathEffect(floatArrayOf(12f, 10f), 0f) }
 
-        val strokePx = with(density) { inkThickness.strokeDp.dp.toPx() }
+        val strokePx = with(density) { 4.8f.dp.toPx() }
         val auraStroke = remember(strokePx, cornerEffect) {
             Stroke(width = strokePx * 2.05f, cap = StrokeCap.Round, join = StrokeJoin.Round, pathEffect = cornerEffect)
         }

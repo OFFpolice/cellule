@@ -54,6 +54,7 @@ fun HomeScreen(
     onSelectLevel: (Int) -> Unit,
     onOpenRules: () -> Unit,
     onOpenSettings: () -> Unit,
+    onExitGame: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val palette = LocalNotebookPalette.current
@@ -202,6 +203,29 @@ fun HomeScreen(
                                     )
                                 }
                             }
+                        }
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        InkActionButton(
+                            onClick = onExitGame,
+                            seed = 407,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("exit_game_button")
+                        ) {
+                            Icon(
+                                imageVector = HandDrawnIcons.Exit,
+                                contentDescription = null,
+                                tint = palette.redPen,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = "Выход из игры",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = palette.redPen
+                            )
                         }
                     }
                 }

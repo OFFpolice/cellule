@@ -89,11 +89,7 @@ private fun DrawScope.drawNotebookSheet(
 
     // Subtle paper fiber speckles (deterministic)
     val grainRng = Random(4207)
-    val speckleColor = if (palette.isBlueprintDark) {
-        Color.White.copy(alpha = 0.025f)
-    } else {
-        Color(0xFF8C7D65).copy(alpha = 0.045f)
-    }
+    val speckleColor = Color(0xFF8C7D65).copy(alpha = 0.045f)
     repeat(120) {
         val rx = grainRng.nextFloat() * size.width
         val ry = grainRng.nextFloat() * size.height

@@ -219,4 +219,33 @@ object HandDrawnIcons {
             }
         }.build()
     }
+
+    val Exit: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "HandExit",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f
+        ).apply {
+            path(
+                stroke = strokeBrush,
+                strokeLineWidth = 2.1f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
+                moveTo(13f, 5f)
+                lineTo(6.5f, 5f)
+                curveTo(5.5f, 5f, 5f, 5.5f, 5f, 6.5f)
+                lineTo(5f, 17.5f)
+                curveTo(5f, 18.5f, 5.5f, 19f, 6.5f, 19f)
+                lineTo(13f, 19f)
+                moveTo(10f, 12f)
+                lineTo(20f, 12f)
+                moveTo(16.5f, 8.5f)
+                lineTo(20f, 12f)
+                lineTo(16.5f, 15.5f)
+            }
+        }.build()
+    }
 }

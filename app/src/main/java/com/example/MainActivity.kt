@@ -16,7 +16,7 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -24,6 +24,9 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.graphics.NotebookPaperSurface
@@ -36,8 +39,6 @@ import com.example.viewmodel.AppScreen
 import com.example.viewmodel.GameViewModel
 
 class MainActivity : ComponentActivity() {
-    private var isBlueprintDark: Boolean = false
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(
@@ -50,18 +51,35 @@ class MainActivity : ComponentActivity() {
                 Color.Transparent.toArgb()
             )
         )
-        applyImmersiveFullscreen(isDark = false)
+        applyImmersiveFullscreen()
         setContent {
             val viewModel: GameViewModel = viewModel()
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            val lifecycleOwner = LocalLifecycleOwner.current
 
-            LaunchedEffect(uiState.settings.blueprintDarkMode) {
-                isBlueprintDark = uiState.settings.blueprintDarkMode
-                applyImmersiveFullscreen(isDark = isBlueprintDark)
+            DisposableEffect(lifecycleOwner, viewModel) {
+                val observer = LifecycleEventObserver { _, event ->
+                    when (event) {
+                        Lifecycle.Event.ON_START -> viewModel.setAppForeground(true)
+                        Lifecycle.Event.ON_STOP -> viewModel.setAppForeground(false)
+                        else -> Unit
+                    }
+                }
+                lifecycleOwner.lifecycle.addObserver(observer)
+                if (lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+                    viewModel.setAppForeground(true)
+                }
+                onDispose {
+                    lifecycleOwner.lifecycle.removeObserver(observer)
+                    viewModel.setAppForeground(false)
+                }
             }
 
-            KletochkaTheme(blueprintDarkMode = uiState.settings.blueprintDarkMode) {
-                KletochkaApp(viewModel = viewModel)
+            KletochkaTheme {
+                KletochkaApp(
+                    viewModel = viewModel,
+                    onExitGame = { finishAffinity() }
+                )
             }
         }
     }
@@ -69,11 +87,11 @@ class MainActivity : ComponentActivity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) {
-            applyImmersiveFullscreen(isDark = isBlueprintDark)
+            applyImmersiveFullscreen()
         }
     }
 
-    private fun applyImmersiveFullscreen(isDark: Boolean) {
+    private fun applyImmersiveFullscreen() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             window.attributes = window.attributes.apply {
@@ -92,15 +110,18 @@ class MainActivity : ComponentActivity() {
         WindowCompat.getInsetsController(window, window.decorView).apply {
             systemBarsBehavior =
                 WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            isAppearanceLightStatusBars = !isDark
-            isAppearanceLightNavigationBars = !isDark
+            isAppearanceLightStatusBars = true
+            isAppearanceLightNavigationBars = true
             hide(WindowInsetsCompat.Type.systemBars())
         }
     }
 }
 
 @Composable
-fun KletochkaApp(viewModel: GameViewModel) {
+fun KletochkaApp(
+    viewModel: GameViewModel,
+    onExitGame: () -> Unit
+) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     NotebookPaperSurface(
@@ -129,7 +150,8 @@ fun KletochkaApp(viewModel: GameViewModel) {
                         lastPlayedLevelId = uiState.settings.lastPlayedLevelId,
                         onSelectLevel = viewModel::openLevel,
                         onOpenRules = { viewModel.setShowRules(true) },
-                        onOpenSettings = { viewModel.setShowSettings(true) }
+                        onOpenSettings = { viewModel.setShowSettings(true) },
+                        onExitGame = onExitGame
                     )
                 }
                 is AppScreen.Game -> {
@@ -155,9 +177,9 @@ fun KletochkaApp(viewModel: GameViewModel) {
         if (uiState.showSettingsDialog) {
             SettingsDialog(
                 settings = uiState.settings,
-                onToggleBlueprint = viewModel::toggleBlueprintMode,
+                onToggleAmbient = viewModel::toggleAmbient,
+                onToggleSfx = viewModel::toggleSfx,
                 onToggleHaptics = viewModel::toggleHaptics,
-                onSelectThickness = viewModel::setInkThickness,
                 onResetProgress = viewModel::resetAllProgress,
                 onDismiss = { viewModel.setShowSettings(false) }
             )

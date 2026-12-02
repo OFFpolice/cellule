@@ -35,12 +35,6 @@ sealed class CellType {
     data object Bridge : CellType()
 }
 
-enum class InkThickness(val labelRu: String, val strokeDp: Float) {
-    THIN("Тонкая 0.5", 3.4f),
-    MEDIUM("Обычная 0.7", 4.8f),
-    GEL("Гелевая 1.0", 6.4f)
-}
-
 data class PuzzleLevel(
     val id: Int,
     val chapter: Int,

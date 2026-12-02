@@ -6,10 +6,8 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
-import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import com.example.model.InkThickness
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -19,8 +17,8 @@ data class NotebookSettings(
     val solvedLevelIds: Set<Int> = emptySet(),
     val lastPlayedLevelId: Int = 1,
     val hapticsEnabled: Boolean = true,
-    val blueprintDarkMode: Boolean = false,
-    val inkThickness: InkThickness = InkThickness.MEDIUM
+    val ambientEnabled: Boolean = true,
+    val sfxEnabled: Boolean = true
 )
 
 class NotebookPreferences(private val context: Context) {
@@ -29,24 +27,23 @@ class NotebookPreferences(private val context: Context) {
         val SOLVED_IDS = stringSetPreferencesKey("solved_level_ids")
         val LAST_LEVEL_ID = intPreferencesKey("last_level_id")
         val HAPTICS_ENABLED = booleanPreferencesKey("haptics_enabled")
-        val BLUEPRINT_DARK = booleanPreferencesKey("blueprint_dark_mode")
-        val INK_THICKNESS = stringPreferencesKey("ink_thickness")
+        val AMBIENT_ENABLED = booleanPreferencesKey("ambient_enabled")
+        val SFX_ENABLED = booleanPreferencesKey("sfx_enabled")
     }
 
     val settingsFlow: Flow<NotebookSettings> = context.notebookDataStore.data.map { prefs ->
         val solved = prefs[Keys.SOLVED_IDS]?.mapNotNull { it.toIntOrNull() }?.toSet() ?: emptySet()
         val lastId = prefs[Keys.LAST_LEVEL_ID] ?: 1
         val haptics = prefs[Keys.HAPTICS_ENABLED] ?: true
-        val blueprint = prefs[Keys.BLUEPRINT_DARK] ?: false
-        val thicknessName = prefs[Keys.INK_THICKNESS] ?: InkThickness.MEDIUM.name
-        val thickness = InkThickness.entries.firstOrNull { it.name == thicknessName } ?: InkThickness.MEDIUM
+        val ambient = prefs[Keys.AMBIENT_ENABLED] ?: true
+        val sfx = prefs[Keys.SFX_ENABLED] ?: true
 
         NotebookSettings(
             solvedLevelIds = solved,
             lastPlayedLevelId = lastId,
             hapticsEnabled = haptics,
-            blueprintDarkMode = blueprint,
-            inkThickness = thickness
+            ambientEnabled = ambient,
+            sfxEnabled = sfx
         )
     }
 
@@ -69,15 +66,15 @@ class NotebookPreferences(private val context: Context) {
         }
     }
 
-    suspend fun setBlueprintDarkMode(enabled: Boolean) {
+    suspend fun setAmbientEnabled(enabled: Boolean) {
         context.notebookDataStore.edit { prefs ->
-            prefs[Keys.BLUEPRINT_DARK] = enabled
+            prefs[Keys.AMBIENT_ENABLED] = enabled
         }
     }
 
-    suspend fun setInkThickness(thickness: InkThickness) {
+    suspend fun setSfxEnabled(enabled: Boolean) {
         context.notebookDataStore.edit { prefs ->
-            prefs[Keys.INK_THICKNESS] = thickness.name
+            prefs[Keys.SFX_ENABLED] = enabled
         }
     }
 

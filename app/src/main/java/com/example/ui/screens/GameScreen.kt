@@ -162,7 +162,6 @@ fun GameScreen(
                     level = level,
                     path = uiState.path,
                     hintStepCount = uiState.hintStepCount,
-                    inkThickness = uiState.settings.inkThickness,
                     isCompleted = uiState.isCompleted,
                     missingOnFinish = uiState.missingOnFinish,
                     errorFeedback = uiState.errorFeedback,

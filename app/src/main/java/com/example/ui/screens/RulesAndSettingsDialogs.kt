@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.captionBar
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.union
@@ -43,7 +42,6 @@ import com.example.graphics.HandDrawnPenEngine.drawFinishStar
 import com.example.graphics.HandDrawnPenEngine.drawHandDrawnCircle
 import com.example.graphics.HandDrawnPenEngine.drawScribbledWall
 import com.example.model.Direction
-import com.example.model.InkThickness
 import com.example.ui.components.InkActionButton
 import com.example.ui.components.InkCard
 import com.example.ui.theme.LocalNotebookPalette
@@ -178,9 +176,9 @@ private fun RuleRow(
 @Composable
 fun SettingsDialog(
     settings: NotebookSettings,
-    onToggleBlueprint: (Boolean) -> Unit,
+    onToggleAmbient: (Boolean) -> Unit,
+    onToggleSfx: (Boolean) -> Unit,
     onToggleHaptics: (Boolean) -> Unit,
-    onSelectThickness: (InkThickness) -> Unit,
     onResetProgress: () -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -214,7 +212,7 @@ fun SettingsDialog(
                     color = palette.inkDeep
                 )
 
-                // Blueprint night mode toggle
+                // Background ambient toggle
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -222,21 +220,47 @@ fun SettingsDialog(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Режим «Синька» (ночной)",
+                            text = "Фоновый эмбиент",
                             style = MaterialTheme.typography.titleMedium,
                             color = palette.inkDeep
                         )
                         Text(
-                            text = "Тёмно-синий чертёжный лист",
+                            text = "Спокойная атмосфера тетрадного листа",
                             style = MaterialTheme.typography.bodyMedium,
                             color = palette.pencil
                         )
                     }
                     Switch(
-                        checked = settings.blueprintDarkMode,
-                        onCheckedChange = onToggleBlueprint,
+                        checked = settings.ambientEnabled,
+                        onCheckedChange = onToggleAmbient,
                         colors = SwitchDefaults.colors(checkedTrackColor = palette.inkPrimary),
-                        modifier = Modifier.testTag("blueprint_switch")
+                        modifier = Modifier.testTag("ambient_switch")
+                    )
+                }
+
+                // Sound effects toggle
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Звуковые эффекты",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = palette.inkDeep
+                        )
+                        Text(
+                            text = "Штрихи ручки, узелки и победа",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = palette.pencil
+                        )
+                    }
+                    Switch(
+                        checked = settings.sfxEnabled,
+                        onCheckedChange = onToggleSfx,
+                        colors = SwitchDefaults.colors(checkedTrackColor = palette.inkPrimary),
+                        modifier = Modifier.testTag("sfx_switch")
                     )
                 }
 
@@ -264,38 +288,6 @@ fun SettingsDialog(
                         colors = SwitchDefaults.colors(checkedTrackColor = palette.inkPrimary),
                         modifier = Modifier.testTag("haptics_switch")
                     )
-                }
-
-                // Pen thickness selector
-                Column {
-                    Text(
-                        text = "Стержень ручки",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = palette.inkDeep
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        InkThickness.entries.forEach { thickness ->
-                            val selected = settings.inkThickness == thickness
-                            InkActionButton(
-                                onClick = { onSelectThickness(thickness) },
-                                filled = selected,
-                                seed = 600 + thickness.ordinal,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .testTag("thickness_${thickness.name}")
-                            ) {
-                                Text(
-                                    text = thickness.labelRu,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = if (selected) Color.White else palette.inkDeep
-                                )
-                            }
-                        }
-                    }
                 }
 
                 // Reset progress
