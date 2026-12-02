@@ -62,7 +62,6 @@ android {
     compose = true
     buildConfig = true
   }
-  testOptions { unitTests { isIncludeAndroidResources = true } }
   dependenciesInfo {
     includeInApk = false
     includeInBundle = true
@@ -84,9 +83,7 @@ dependencies {
   implementation(libs.kotlinx.coroutines.android)
   implementation(libs.kotlinx.coroutines.core)
 
-  testImplementation(libs.androidx.core)
   testImplementation(libs.junit)
-  testImplementation(libs.robolectric)
 
   androidTestImplementation(libs.androidx.junit)
   androidTestImplementation(libs.androidx.runner)

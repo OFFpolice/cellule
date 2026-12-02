@@ -61,10 +61,10 @@ jobs:
           fi
 
       - name: Run unit tests
-        run: gradle :app:testDebugUnitTest --tests "com.example.LevelCatalogTest" --tests "com.example.PuzzleRulesTest"
+        run: gradle :app:testDebugUnitTest --no-configuration-cache
 
       - name: Build release APK (arm64-v8a, armeabi-v7a)
-        run: gradle :app:assembleRelease
+        run: gradle :app:assembleRelease --no-configuration-cache
 
       - name: Rename release APK for GitHub Release
         run: |
